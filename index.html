@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instagram Generator</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+padding:20px;
+background:#101018;
+color:white;
+font-family:Arial,sans-serif;
+}
+.container{
+max-width:430px;
+margin:25px auto;
+padding:22px;
+background:#1c1c28;
+border-radius:20px;
+}
+h1{text-align:center;color:#ff477e}
+.sub{text-align:center;color:#aaa}
+.card{
+background:#292938;
+padding:16px;
+border-radius:12px;
+margin-top:18px;
+}
+.label{color:#aaa;font-size:12px}
+.value{font-size:18px;margin-top:12px;overflow-wrap:anywhere}
+button{
+width:100%;
+padding:15px;
+margin-top:13px;
+border:0;
+border-radius:10px;
+font-weight:bold;
+font-size:15px;
+color:white;
+background:#e1306c;
+}
+.copy{background:#414157}
+.open{background:#7650dc}
+.notice{
+color:#aaa;
+font-size:12px;
+text-align:center;
+margin-top:20px;
+line-height:1.6;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Instagram Generator</h1>
+<p class="sub">Your username & password generator</p>
+
+<div class="card">
+<div class="label">GENERATED USERNAME</div>
+<div class="value" id="username">Not generated</div>
+<button class="copy" onclick="copy('username')">COPY USERNAME</button>
+</div>
+
+<div class="card">
+<div class="label">GENERATED PASSWORD</div>
+<div class="value" id="password">Not generated</div>
+<button class="copy" onclick="copy('password')">COPY PASSWORD</button>
+</div>
+
+<button onclick="generate()">GENERATE DETAILS</button>
+
+<button class="open" onclick="window.open('https://www.instagram.com/accounts/emailsignup/','_blank')">
+OPEN INSTAGRAM
+</button>
+
+<p class="notice">
+This tool generates sample login details only.
+It does not create Instagram accounts or automate
+following, messaging, likes or comments.
+</p>
+
+</div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){
+tg.ready();
+tg.expand();
+}
+
+function generate(){
+const letters="abcdefghijklmnopqrstuvwxyz";
+const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
+let username="";
+
+for(let i=0;i<9;i++){
+username+=letters[Math.floor(Math
