@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17111f">
 <title>Instagram Generator</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
@@ -13,15 +12,15 @@
 
 body{
 margin:0;
-padding:20px;
+padding:18px;
 min-height:100vh;
 background:#100d17;
-color:white;
 font-family:Arial,sans-serif;
+color:white;
 }
 
 .container{
-max-width:430px;
+max-width:450px;
 margin:20px auto;
 background:#211a2b;
 padding:23px;
@@ -30,7 +29,7 @@ border-radius:20px;
 
 .logo{
 text-align:center;
-font-size:35px;
+font-size:38px;
 }
 
 h1{
@@ -43,14 +42,37 @@ color:transparent;
 .subtitle{
 text-align:center;
 color:#aaa;
+font-size:13px;
+}
+
+label{
+display:block;
+margin-top:22px;
+margin-bottom:9px;
+color:#ddd;
 font-size:14px;
+}
+
+input{
+width:100%;
+padding:16px;
+border:1px solid #51445f;
+border-radius:11px;
+background:#30263b;
+color:white;
+font-size:16px;
+outline:none;
+}
+
+input:focus{
+border-color:#e1306c;
 }
 
 .card{
 background:#30263b;
 padding:17px;
 border-radius:13px;
-margin-top:20px;
+margin-top:18px;
 }
 
 .label{
@@ -62,8 +84,8 @@ color:#bbb;
 font-size:18px;
 font-weight:bold;
 margin-top:12px;
-overflow-wrap:anywhere;
 min-height:22px;
+overflow-wrap:anywhere;
 }
 
 button{
@@ -72,10 +94,9 @@ padding:15px;
 border:0;
 border-radius:11px;
 margin-top:12px;
-font-size:15px;
+font-size:14px;
 font-weight:bold;
 color:white;
-background:#d62976;
 cursor:pointer;
 }
 
@@ -83,30 +104,34 @@ button:active{
 transform:scale(.98);
 }
 
-.copy{
-background:#494052;
-}
-
 .generate{
 background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976);
+}
+
+.copy{
+background:#494052;
 }
 
 .create{
 background:linear-gradient(45deg,#833ab4,#fd1d1d,#fcb045);
 }
 
+.open{
+background:#405de6;
+}
+
 .status{
 text-align:center;
-font-size:13px;
 color:#8df5b2;
-margin-top:15px;
+font-size:13px;
+margin-top:16px;
 min-height:18px;
 }
 
-.notice{
-font-size:12px;
-color:#999;
+.footer{
 text-align:center;
+color:#888;
+font-size:11px;
 line-height:1.6;
 margin-top:22px;
 }
@@ -121,79 +146,110 @@ margin-top:22px;
 
 <h1>Instagram Generator</h1>
 
-<p class="subtitle">Generate your account details easily</p>
+<p class="subtitle">
+Generate usernames and passwords easily
+</p>
 
-<div class="card">
-<div class="label">GENERATED USERNAME</div>
-<div class="value" id="username">Not generated yet</div>
-<button class="copy" onclick="copyValue('username')">
-COPY USERNAME
-</button>
-</div>
+<label for="name">ENTER YOUR NAME</label>
 
-<div class="card">
-<div class="label">GENERATED PASSWORD</div>
-<div class="value" id="password">Not generated yet</div>
-<button class="copy" onclick="copyValue('password')">
-COPY PASSWORD
-</button>
-</div>
+<input
+id="name"
+type="text"
+placeholder="Example: Natasha Mary"
+autocomplete="off"
+>
 
 <button class="generate" onclick="generateUsername()">
 GENERATE USERNAME
 </button>
 
+<div class="card">
+<div class="label">GENERATED USERNAME</div>
+<div class="value" id="username">Waiting for generation...</div>
+<button class="copy" onclick="copyText('username')">
+COPY USERNAME
+</button>
+</div>
+
 <button class="generate" onclick="generatePassword()">
 GENERATE PASSWORD
 </button>
+
+<div class="card">
+<div class="label">GENERATED PASSWORD</div>
+<div class="value" id="password">Waiting for generation...</div>
+<button class="copy" onclick="copyText('password')">
+COPY PASSWORD
+</button>
+</div>
 
 <button class="generate" onclick="generateBoth()">
 GENERATE BOTH DETAILS
 </button>
 
-<button class="create" onclick="createInstagram()">
+<button class="create" onclick="createAccount()">
 CREATE INSTAGRAM ACCOUNT
+</button>
+
+<button class="open" onclick="openAccount()">
+OPEN INSTAGRAM ACCOUNT
 </button>
 
 <div class="status" id="status"></div>
 
-<p class="notice">
-This app generates sample usernames and passwords.
-It does not automatically register accounts or perform
-Instagram following, messaging, liking or commenting.
-Use Instagram's official registration process.
-</p>
+<div class="footer">
+Instagram Generator<br>
+Generated details are suggestions, not registered accounts.
+</div>
 
 </div>
 
 <script>
 
 const letters="abcdefghijklmnopqrstuvwxyz";
-const numbers="0123456789";
-const characters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
+const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
 
-function randomNumber(max){
-if(window.crypto && window.crypto.getRandomValues){
+function random(max){
 const array=new Uint32Array(1);
-window.crypto.getRandomValues(array);
+crypto.getRandomValues(array);
 return array[0]%max;
 }
-return Math.floor(Math.random()*max);
+
+function cleanName(name){
+return name.toLowerCase()
+.replace(/[^a-z0-9 ]/g,"")
+.trim()
+.split(/\s+/)
+.filter(Boolean);
 }
 
 function generateUsername(){
 
-let name="";
+const name=document.getElementById("name").value;
+const parts=cleanName(name);
 
-for(let i=0;i<9;i++){
-name+=letters[randomNumber(letters.length)];
+if(parts.length===0){
+showStatus("Please enter your name first!");
+return;
 }
 
-name+=randomNumber(1000);
+const first=parts[0];
+const last=parts.slice(1).join("");
 
-document.getElementById("username").textContent=name;
+const options=[
+first+random(10000),
+first+"_"+last+random(100),
+first+"."+last+random(100),
+first+last+random(1000),
+first+"_"+random(10000),
+first+"."+random(10000)
+].filter(x=>x.length<=30);
 
-showStatus("Username generated successfully!");
+const username=options[random(options.length)];
+
+document.getElementById("username").textContent=username;
+
+showStatus("New username generated!");
 }
 
 function generatePassword(){
@@ -201,12 +257,12 @@ function generatePassword(){
 let password="";
 
 for(let i=0;i<16;i++){
-password+=characters[randomNumber(characters.length)];
+password+=chars[random(chars.length)];
 }
 
 document.getElementById("password").textContent=password;
 
-showStatus("Password generated successfully!");
+showStatus("New password generated!");
 }
 
 function generateBoth(){
@@ -214,20 +270,14 @@ function generateBoth(){
 generateUsername();
 generatePassword();
 
-showStatus("Username and password generated!");
+showStatus("Both details generated successfully!");
 }
 
-function showStatus(message){
-
-document.getElementById("status").textContent=message;
-
-}
-
-async function copyValue(id){
+async function copyText(id){
 
 const value=document.getElementById(id).textContent;
 
-if(value==="Not generated yet"){
+if(value==="Waiting for generation..."){
 showStatus("Generate details first!");
 return;
 }
@@ -247,25 +297,33 @@ input.remove();
 
 showStatus("Copied successfully!");
 
-}catch(error){
-
-showStatus("Copy failed. Please copy manually.");
-
+}catch(e){
+showStatus("Please copy manually.");
 }
 
 }
 
-function createInstagram(){
+function createAccount(){
+window.open(
+"https://www.instagram.com/accounts/emailsignup/",
+"_blank"
+);
+}
 
-window.location.href="https://www.instagram.com/accounts/emailsignup/";
+function openAccount(){
+window.open(
+"https://www.instagram.com/accounts/login/",
+"_blank"
+);
+}
 
+function showStatus(message){
+document.getElementById("status").textContent=message;
 }
 
 if(window.Telegram && window.Telegram.WebApp){
-
 window.Telegram.WebApp.ready();
 window.Telegram.WebApp.expand();
-
 }
 
 </script>
