@@ -2,102 +2,273 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17111f">
 <title>Instagram Generator</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 *{box-sizing:border-box}
+
 body{
 margin:0;
 padding:20px;
-background:#101018;
+min-height:100vh;
+background:#100d17;
 color:white;
 font-family:Arial,sans-serif;
 }
+
 .container{
 max-width:430px;
-margin:25px auto;
-padding:22px;
-background:#1c1c28;
+margin:20px auto;
+background:#211a2b;
+padding:23px;
 border-radius:20px;
 }
-h1{text-align:center;color:#ff477e}
-.sub{text-align:center;color:#aaa}
-.card{
-background:#292938;
-padding:16px;
-border-radius:12px;
-margin-top:18px;
+
+.logo{
+text-align:center;
+font-size:35px;
 }
-.label{color:#aaa;font-size:12px}
-.value{font-size:18px;margin-top:12px;overflow-wrap:anywhere}
+
+h1{
+text-align:center;
+background:linear-gradient(45deg,#ffb347,#ff416c,#a044ff);
+-webkit-background-clip:text;
+color:transparent;
+}
+
+.subtitle{
+text-align:center;
+color:#aaa;
+font-size:14px;
+}
+
+.card{
+background:#30263b;
+padding:17px;
+border-radius:13px;
+margin-top:20px;
+}
+
+.label{
+font-size:12px;
+color:#bbb;
+}
+
+.value{
+font-size:18px;
+font-weight:bold;
+margin-top:12px;
+overflow-wrap:anywhere;
+min-height:22px;
+}
+
 button{
 width:100%;
 padding:15px;
-margin-top:13px;
 border:0;
-border-radius:10px;
-font-weight:bold;
+border-radius:11px;
+margin-top:12px;
 font-size:15px;
+font-weight:bold;
 color:white;
-background:#e1306c;
+background:#d62976;
+cursor:pointer;
 }
-.copy{background:#414157}
-.open{background:#7650dc}
-.notice{
-color:#aaa;
-font-size:12px;
+
+button:active{
+transform:scale(.98);
+}
+
+.copy{
+background:#494052;
+}
+
+.generate{
+background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976);
+}
+
+.create{
+background:linear-gradient(45deg,#833ab4,#fd1d1d,#fcb045);
+}
+
+.status{
 text-align:center;
-margin-top:20px;
+font-size:13px;
+color:#8df5b2;
+margin-top:15px;
+min-height:18px;
+}
+
+.notice{
+font-size:12px;
+color:#999;
+text-align:center;
 line-height:1.6;
+margin-top:22px;
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
+<div class="logo">📸</div>
+
 <h1>Instagram Generator</h1>
-<p class="sub">Your username & password generator</p>
+
+<p class="subtitle">Generate your account details easily</p>
 
 <div class="card">
 <div class="label">GENERATED USERNAME</div>
-<div class="value" id="username">Not generated</div>
-<button class="copy" onclick="copy('username')">COPY USERNAME</button>
+<div class="value" id="username">Not generated yet</div>
+<button class="copy" onclick="copyValue('username')">
+COPY USERNAME
+</button>
 </div>
 
 <div class="card">
 <div class="label">GENERATED PASSWORD</div>
-<div class="value" id="password">Not generated</div>
-<button class="copy" onclick="copy('password')">COPY PASSWORD</button>
+<div class="value" id="password">Not generated yet</div>
+<button class="copy" onclick="copyValue('password')">
+COPY PASSWORD
+</button>
 </div>
 
-<button onclick="generate()">GENERATE DETAILS</button>
-
-<button class="open" onclick="window.open('https://www.instagram.com/accounts/emailsignup/','_blank')">
-OPEN INSTAGRAM
+<button class="generate" onclick="generateUsername()">
+GENERATE USERNAME
 </button>
 
+<button class="generate" onclick="generatePassword()">
+GENERATE PASSWORD
+</button>
+
+<button class="generate" onclick="generateBoth()">
+GENERATE BOTH DETAILS
+</button>
+
+<button class="create" onclick="createInstagram()">
+CREATE INSTAGRAM ACCOUNT
+</button>
+
+<div class="status" id="status"></div>
+
 <p class="notice">
-This tool generates sample login details only.
-It does not create Instagram accounts or automate
-following, messaging, likes or comments.
+This app generates sample usernames and passwords.
+It does not automatically register accounts or perform
+Instagram following, messaging, liking or commenting.
+Use Instagram's official registration process.
 </p>
 
 </div>
 
 <script>
-const tg=window.Telegram?.WebApp;
-if(tg){
-tg.ready();
-tg.expand();
+
+const letters="abcdefghijklmnopqrstuvwxyz";
+const numbers="0123456789";
+const characters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
+
+function randomNumber(max){
+if(window.crypto && window.crypto.getRandomValues){
+const array=new Uint32Array(1);
+window.crypto.getRandomValues(array);
+return array[0]%max;
+}
+return Math.floor(Math.random()*max);
 }
 
-function generate(){
-const letters="abcdefghijklmnopqrstuvwxyz";
-const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
-let username="";
+function generateUsername(){
+
+let name="";
 
 for(let i=0;i<9;i++){
-username+=letters[Math.floor(Math
+name+=letters[randomNumber(letters.length)];
+}
+
+name+=randomNumber(1000);
+
+document.getElementById("username").textContent=name;
+
+showStatus("Username generated successfully!");
+}
+
+function generatePassword(){
+
+let password="";
+
+for(let i=0;i<16;i++){
+password+=characters[randomNumber(characters.length)];
+}
+
+document.getElementById("password").textContent=password;
+
+showStatus("Password generated successfully!");
+}
+
+function generateBoth(){
+
+generateUsername();
+generatePassword();
+
+showStatus("Username and password generated!");
+}
+
+function showStatus(message){
+
+document.getElementById("status").textContent=message;
+
+}
+
+async function copyValue(id){
+
+const value=document.getElementById(id).textContent;
+
+if(value==="Not generated yet"){
+showStatus("Generate details first!");
+return;
+}
+
+try{
+
+if(navigator.clipboard && window.isSecureContext){
+await navigator.clipboard.writeText(value);
+}else{
+const input=document.createElement("textarea");
+input.value=value;
+document.body.appendChild(input);
+input.select();
+document.execCommand("copy");
+input.remove();
+}
+
+showStatus("Copied successfully!");
+
+}catch(error){
+
+showStatus("Copy failed. Please copy manually.");
+
+}
+
+}
+
+function createInstagram(){
+
+window.location.href="https://www.instagram.com/accounts/emailsignup/";
+
+}
+
+if(window.Telegram && window.Telegram.WebApp){
+
+window.Telegram.WebApp.ready();
+window.Telegram.WebApp.expand();
+
+}
+
+</script>
+
+</body>
+  </html>
