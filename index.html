@@ -27,10 +27,7 @@ padding:23px;
 border-radius:20px;
 }
 
-.logo{
-text-align:center;
-font-size:38px;
-}
+.logo{text-align:center;font-size:40px}
 
 h1{
 text-align:center;
@@ -39,11 +36,7 @@ background:linear-gradient(45deg,#ffb347,#ff416c,#a044ff);
 color:transparent;
 }
 
-.subtitle{
-text-align:center;
-color:#aaa;
-font-size:13px;
-}
+.subtitle{text-align:center;color:#aaa;font-size:13px}
 
 label{
 display:block;
@@ -64,10 +57,6 @@ font-size:16px;
 outline:none;
 }
 
-input:focus{
-border-color:#e1306c;
-}
-
 .card{
 background:#30263b;
 padding:17px;
@@ -75,10 +64,7 @@ border-radius:13px;
 margin-top:18px;
 }
 
-.label{
-font-size:12px;
-color:#bbb;
-}
+.label{font-size:12px;color:#bbb}
 
 .value{
 font-size:18px;
@@ -100,25 +86,17 @@ color:white;
 cursor:pointer;
 }
 
-button:active{
-transform:scale(.98);
-}
-
 .generate{
 background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976);
 }
 
-.copy{
-background:#494052;
-}
+.copy{background:#494052}
 
 .create{
 background:linear-gradient(45deg,#833ab4,#fd1d1d,#fcb045);
 }
 
-.open{
-background:#405de6;
-}
+.open{background:#405de6}
 
 .status{
 text-align:center;
@@ -165,7 +143,7 @@ GENERATE USERNAME
 
 <div class="card">
 <div class="label">GENERATED USERNAME</div>
-<div class="value" id="username">Waiting for generation...</div>
+<div class="value" id="username">Not generated yet</div>
 <button class="copy" onclick="copyText('username')">
 COPY USERNAME
 </button>
@@ -177,7 +155,7 @@ GENERATE PASSWORD
 
 <div class="card">
 <div class="label">GENERATED PASSWORD</div>
-<div class="value" id="password">Waiting for generation...</div>
+<div class="value" id="password">Not generated yet</div>
 <button class="copy" onclick="copyText('password')">
 COPY PASSWORD
 </button>
@@ -206,27 +184,21 @@ Generated details are suggestions, not registered accounts.
 
 <script>
 
-const letters="abcdefghijklmnopqrstuvwxyz";
-const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
-
 function random(max){
 const array=new Uint32Array(1);
 crypto.getRandomValues(array);
 return array[0]%max;
 }
 
-function cleanName(name){
-return name.toLowerCase()
+function generateUsername(){
+
+const name=document.getElementById("name").value;
+
+const parts=name.toLowerCase()
 .replace(/[^a-z0-9 ]/g,"")
 .trim()
 .split(/\s+/)
 .filter(Boolean);
-}
-
-function generateUsername(){
-
-const name=document.getElementById("name").value;
-const parts=cleanName(name);
 
 if(parts.length===0){
 showStatus("Please enter your name first!");
@@ -245,14 +217,16 @@ first+"_"+random(10000),
 first+"."+random(10000)
 ].filter(x=>x.length<=30);
 
-const username=options[random(options.length)];
+document.getElementById("username").textContent=
+options[random(options.length)];
 
-document.getElementById("username").textContent=username;
-
-showStatus("New username generated!");
+showStatus("Username generated successfully!");
 }
 
 function generatePassword(){
+
+const chars=
+"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
 
 let password="";
 
@@ -262,7 +236,7 @@ password+=chars[random(chars.length)];
 
 document.getElementById("password").textContent=password;
 
-showStatus("New password generated!");
+showStatus("Password generated successfully!");
 }
 
 function generateBoth(){
@@ -270,14 +244,13 @@ function generateBoth(){
 generateUsername();
 generatePassword();
 
-showStatus("Both details generated successfully!");
 }
 
 async function copyText(id){
 
 const value=document.getElementById(id).textContent;
 
-if(value==="Waiting for generation..."){
+if(value==="Not generated yet"){
 showStatus("Generate details first!");
 return;
 }
@@ -285,45 +258,59 @@ return;
 try{
 
 if(navigator.clipboard && window.isSecureContext){
+
 await navigator.clipboard.writeText(value);
+
 }else{
+
 const input=document.createElement("textarea");
 input.value=value;
 document.body.appendChild(input);
 input.select();
 document.execCommand("copy");
 input.remove();
+
 }
 
 showStatus("Copied successfully!");
 
 }catch(e){
+
 showStatus("Please copy manually.");
+
 }
 
 }
 
 function createAccount(){
+
 window.open(
 "https://www.instagram.com/accounts/emailsignup/",
 "_blank"
 );
+
 }
 
 function openAccount(){
+
 window.open(
 "https://www.instagram.com/accounts/login/",
 "_blank"
 );
+
 }
 
 function showStatus(message){
+
 document.getElementById("status").textContent=message;
+
 }
 
 if(window.Telegram && window.Telegram.WebApp){
+
 window.Telegram.WebApp.ready();
 window.Telegram.WebApp.expand();
+
 }
 
 </script>
